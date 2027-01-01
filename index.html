@@ -1,1 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lua Minifier & Obfuscator</title>
+  <style>
+    :root {
+      --bg: #0f0d15;
+      --panel: #191524;
+      --border: #ff5ca8;
+      --text: #f6f2ff;
+      --accent: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--border);
+    }
+    textarea {
+      width: 100%;
+      min-height: 200px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 92, 168, 0.45);
+      background: var(--panel);
+      color: var(--text);
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+      resize: vertical;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--border), var(--accent));
+      color: #fff;
+    }
+    button.sec {
+      background: #2a243b;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Lua Minifier &amp; Obfuscator (Client-Side)</h1>
+    <textarea id="input" placeholder="วางโค้ด Lua ที่นี่..."></textarea>
+    <div class="row">
+      <button id="minifyBtn">ย่อโค้ด (Minify)</button>
+      <button id="obfBtn">แปลงสตริง (Obfuscate)</button>
+      <button class="sec" id="copyBtn">คัดลอกผลลัพธ์</button>
+    </div>
+    <textarea id="output" readonly placeholder="ผลลัพธ์จะขึ้นที่นี่..."></textarea>
+  </div>
 
+  <script>
+    const inputEl = document.getElementById("input");
+    const outputEl = document.getElementById("output");
+
+    function minifyLua(src) {
+      return src
+        .replace(/--\[\[[\s\S]*?\]\]/g, "")
+        .replace(/--[^\n]*/g, "")
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n+/g, "\n")
+        .trim();
+    }
+
+    function toByteLoader(src) {
+      const bytes = Array.from(new TextEncoder().encode(src));
+      return `load(string.char(${bytes.join(",")}))()`;
+    }
+
+    document.getElementById("minifyBtn").addEventListener("click", () => {
+      outputEl.value = minifyLua(inputEl.value);
+    });
+
+    document.getElementById("obfBtn").addEventListener("click", () => {
+      const compact = minifyLua(inputEl.value);
+      outputEl.value = compact ? toByteLoader(compact) : "";
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!outputEl.value) return;
+      await navigator.clipboard.writeText(outputEl.value);
+    });
+  </script>
+</body>
+</html>
